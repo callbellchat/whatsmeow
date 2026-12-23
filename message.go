@@ -64,6 +64,10 @@ func (cli *Client) handleEncryptedMessage(ctx context.Context, node *waBinary.No
 		var cancelled bool
 		defer cli.maybeDeferredAck(ctx, node)(&cancelled)
 		cancelled = cli.handlePlaintextMessage(ctx, info, node)
+	} else if node.Tag == "status" || info.Chat == types.StatusBroadcastJID {
+		// Callbell doesn't use stories. Decrypting them would also send retry receipts
+		// and phone requests for every story whose sender key is missing.
+		cli.sendAck(ctx, node, 0)
 	} else {
 		cli.decryptMessages(ctx, info, node)
 	}
